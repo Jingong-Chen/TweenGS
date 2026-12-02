@@ -4,46 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TweenGS: Supervising 4D Gaussians Between Captured Frames</title>
-<meta name="description" content="Project page of TweenGS: Supervising 4D Gaussians Between Captured Frames.">
+<meta name="description" content="TweenGS supervises 4D Gaussians at the midpoints between captured frames with motion-corrected interpolated frames, so the trained Gaussians alone render any viewpoint at any time.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TweenGS: Supervising 4D Gaussians Between Captured Frames">
+<meta property="og:description" content="4D Gaussians supervised between captured frames with motion-corrected interpolated frames render any viewpoint at any time.">
+<meta property="og:url" content="https://jingong-chen.github.io/TweenGS/">
+<meta property="og:image" content="https://jingong-chen.github.io/TweenGS/static/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:,">
-<style>
-:root {
-  --ink: #363636;
-  --ink-2: #4a4a4a;
-  --muted: #6a6a6a;
-  --font: "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  color-scheme: light;
-}
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: #fff; color: var(--ink-2); font-family: var(--font); font-size: 16px; line-height: 1.6; }
-sup { line-height: 0; }
-.wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; text-align: center; }
-.hero { padding: 56px 0 0; }
-h1 { margin: 0 auto; max-width: 920px; font-size: 2.4rem; font-weight: 600; line-height: 1.25; color: var(--ink); }
-.authors { margin: 16px 0 0; font-size: 1.15rem; }
-.authors span { display: inline-block; margin: 0 .45em; white-space: nowrap; }
-.affils { margin: 6px 0 0; }
-.affils span { display: inline-block; margin: 0 .6em; }
-.note { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
-.status { margin: 40px 0 56px; font-size: 1.25rem; color: var(--muted); }
-@media (max-width: 600px) {
-  .hero { padding-top: 36px; }
-  h1 { font-size: 1.7rem; }
-  .authors { font-size: 1.05rem; }
-  br.wide { display: none; }
-}
-</style>
+<link rel="stylesheet" href="static/css/style.css?v=2e196702">
 </head>
 <body>
-<header class="hero">
+
+<header class="head">
   <div class="wrap">
     <h1>TweenGS: Supervising 4D Gaussians Between Captured Frames</h1>
     <p class="authors">
       <span>Jingong Chen<sup>1,2,*</sup></span>
       <span>Qingwen Zhang<sup>3</sup></span>
       <span>Sanghyeon Jun<sup>1</sup></span>
-      <span>Yunhao Cheng<sup>1</sup></span><br class="wide">
+      <span>Yunhao Cheng<sup>1</sup></span>
       <span>Chulwoo Pack<sup>1</sup></span>
       <span>Kyle Gao<sup>2</sup></span>
       <span>Kwanghee Won<sup>1,*</sup></span>
@@ -53,13 +35,338 @@ h1 { margin: 0 auto; max-width: 920px; font-size: 2.4rem; font-weight: 600; line
       <span><sup>2</sup>Aalto University</span>
       <span><sup>3</sup>KTH Royal Institute of Technology</span>
     </p>
-    <p class="note"><sup>*</sup>Corresponding authors</p>
+    <p class="corr"><sup>*</sup>Corresponding authors</p>
+    <p class="links">
+      <a class="btn" href="https://arxiv.org/pdf/2612.00762">Paper</a>
+      <a class="btn" href="https://arxiv.org/abs/2612.00762">arXiv</a>
+      <a class="btn" href="#bibtex">BibTeX</a>
+    </p>
   </div>
 </header>
+
 <main>
+
+<section class="teaser" aria-label="Teaser">
   <div class="wrap">
-    <p class="status">Coming soon</p>
+    <figure class="hero">
+      <div class="hero-pair">
+        <div class="hero-item" data-hero="bullet">
+          <div class="hero-frame">
+            <video class="hero-video" muted loop playsinline autoplay preload="auto" poster="static/media/hero/hero.jpg">
+              <source src="static/media/hero/hero.mp4" type="video/mp4">
+            </video>
+            <div class="hero-ring" aria-hidden="true"></div>
+          </div>
+          <p class="hero-label">Bullet time</p>
+        </div>
+        <div class="hero-item" data-hero="free">
+          <div class="hero-frame">
+            <video class="hero-video" muted loop playsinline autoplay preload="auto" poster="static/media/hero/free.jpg">
+              <source src="static/media/hero/free.mp4" type="video/mp4">
+            </video>
+            <div class="hero-ring" aria-hidden="true"></div>
+          </div>
+          <p class="hero-label">Free viewpoint</p>
+        </div>
+      </div>
+      <figcaption>TweenGS renders a multi-view capture from any viewpoint at any time, including timestamps between captured frames, where no camera recorded an image. Left, time is frozen halfway between captured frames 3 and 4 while the view circles the dancer; right, time runs once through the clip while the view circles. The ring in the corner marks the view among the cameras of the rig, seen from above. DNA-Rendering clip 0206_04, fitted on all 33 captured frames (15&nbsp;fps) of its 48 five-megapixel cameras, the run shown in the players below. The clip was selected for appearance.</figcaption>
+    </figure>
   </div>
+</section>
+
+<section class="section" id="abstract">
+  <div class="wrap">
+    <h2>Abstract</h2>
+    <div class="prose">
+      <p>4D Gaussian Splatting enables free-viewpoint, continuous-time reconstruction from multi-view video. However, its accuracy at unobserved timestamps remains below per-camera video frame interpolation for human performance. Yet, video frame interpolation cannot synthesize novel viewpoints. Motivated by this, we present <b>TweenGS</b>, which reduces reconstruction errors at inter-frame timestamps by leveraging inter-frame attention-based interpolation. To avoid interpolation errors from straight-line motion assumptions, we introduce <i>motion correction</i> which moves the pixels of the interpolated frames onto the curved paths implied by the four nearest captured frames. We then address insufficient temporal supervising using <i>midpoint supervision</i>, fits the Gaussians of each interval to the corrected frames of every camera. Because the interpolator is needed only during training, the trained Gaussians render any viewpoint on their own. For playback, <i>opacity-ranked compression</i> keeps the most opaque Gaussians in a single file that a desktop GPU renders in real time. On Stage-Capture, TweenGS is more accurate than four other 4D scene representation methods at the training cameras and, on average, at held-out cameras, and is comparable to frame interpolation. On DNA-Rendering, its mean PSNR exceeds that of every method we evaluate.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="wrap">
+    <h2>Method</h2>
+    <div class="prose">
+      <p>Each camera records frames only at discrete timestamps. Between two captured frames, a hand or a sleeve follows a path that no camera records, and 4D Gaussians fitted only to the captured frames must infer this path from their motion model. There, existing 4D Gaussian methods are less accurate than per-camera video frame interpolation, yet an interpolator renders only the captured cameras, whereas 4D Gaussians render any viewpoint. Part of this gap arises in methods that make each Gaussian of the performer visible only within one interval between two captured timestamps: at the interval's midpoint, its Gaussians must form almost the whole performer, yet no captured frame supervises them there. TweenGS supervises every interval midpoint with motion-corrected intermediate frames from all cameras, and the trained Gaussians then render any view at any time without the interpolator.</p>
+    </div>
+    <figure class="figure">
+      <img src="static/img/teaser.webp" width="2000" height="809" alt="(a) Multi-view video with captured timestamps and an interval midpoint with no captured image; (b) a frame interpolator predicts the midpoint only for the captured camera; (c) TweenGS renders the captured camera and a novel view at the midpoint." loading="lazy" class="zoomable">
+      <figcaption>TweenGS fits 4D Gaussians to multi-view video (a) and to motion-corrected intermediate frames at the interval midpoints <i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i>. A frame interpolator predicts frames at <i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i> only for the captured cameras (b), whereas TweenGS renders any view at any time (c). DNA-Rendering clip 0206_04 at 15&nbsp;fps, with trails of earlier captured frames (a) and of renderings every half frame (c).</figcaption>
+    </figure>
+    <div class="prose">
+      <p>Interpolated frames can supervise the interval midpoints, but their benefit depends on how accurately they place the moving content. Averaging the two captured frames duplicates the moving content and performs worse than using no intermediate frames at all, and a two-frame interpolator moves content along a straight path and thus misplaces it under nonlinear motion. Warped onto the ground truth by optical flow, which moves pixels but creates nothing, the interpolated frames gain 2.53&nbsp;dB on the pixels whose path bends. Where paths bend, much of the error of the interpolated frames thus lies in the position of the moving content, and motion correction, which needs no ground truth, recovers 0.99&nbsp;dB of the 2.53&nbsp;dB. Closest to ours, the 2D Lifting baseline of RetimeGS (Wang&nbsp;et&nbsp;al., CVPR&nbsp;2026) fits Spacetime Gaussians (STGS) to FILM frames of each view; TweenGS instead corrects the position of moving content in each interpolated frame.</p>
+    </div>
+    <figure class="figure">
+      <img src="static/img/motiv.webp" width="2000" height="558" alt="Targets at the interval midpoint: held-out frame, frame averaging, EMA-VFI interpolator and motion correction, with error insets." loading="lazy" class="zoomable">
+      <figcaption><b>Targets at the interval midpoint.</b> A dancer from a DNA-Rendering clip with every other frame held out. The frame of one camera at <i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i> is held out (top left), and the targets come from (a) averaging the two captured frames, (b) EMA-VFI and (c) motion correction (<i>δ</i>). Each marker shows a moving point, its true path (gray) and its position in the target. The inset of each target shows its absolute error against the held-out frame in the boxed region, from white (0) to red (0.2). The region is chosen to show differences.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>TweenGS builds on RetimeGS<sup>†</sup>, our reimplementation of RetimeGS, which has no public code. TweenGS retains the continuous-time Gaussian representation of RetimeGS, in which nearly every performer Gaussian is visible only within its interval; we call the Gaussians whose temporal mean is the midpoint of interval <i>k</i> the group <i>G</i><sub>k</sub>. Before training, EMA-VFI predicts the frame of every camera at each interval midpoint, and <i>motion correction</i> moves each pixel of an interpolated frame onto the quadratic path implied by the nearest captured frames of its camera. <i>Midpoint supervision</i> then fits the Gaussians of each interval to the corrected frames at its midpoint. Since these Gaussians must form the whole performer there on their own, <i>performer-centered capacity</i> moves Gaussians from the static background to the performer (allocation) and keeps each performer Gaussian within its interval (fixed windows). For playback within a device budget <i>B</i>, <i>opacity-ranked compression</i> keeps only the <i>B</i> most opaque Gaussians in a single file, which a desktop GPU renders in real time; when <i>B</i> is known before training, TweenGS applies this rule halfway through it and keeps <i>B</i> Gaussians thereafter, so compression only quantizes.</p>
+    </div>
+    <figure class="figure">
+      <img src="static/img/method.webp" width="2000" height="752" alt="Overview: EMA-VFI frames at the interval midpoint, motion correction, midpoint supervision of the interval's Gaussians, and opacity-ranked compression." loading="lazy" class="zoomable">
+      <figcaption><b>Overview.</b> Before training, EMA-VFI predicts every camera's frame at <i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i> (dashed), and (a) <i>motion correction</i> moves its pixels onto the curved paths implied by the captured frames. Almost only the group <i>G</i><sub>k</sub> and the static Gaussians are visible at <i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i> (left, temporal opacity of the groups). (b) <i>Midpoint supervision</i> (shaded) fits their rendering there (bottom) to the corrected frame above it with the photometric loss <i>L</i><sub>ph</sub>, as the captured-frame objective <i>L</i><sub>cap</sub> does at <i>t</i><sub>k</sub> and <i>t</i><sub>k+1</sub>. (c) <i>Opacity-ranked compression</i> keeps the most opaque Gaussians (blue; others gray) in one file for rendering any view at any time (right). The images show the dancer of the first figure in this section.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" id="renderings">
+  <div class="wrap">
+    <h2>Renderings</h2>
+    <p class="lede">For these videos, RetimeGS<sup>†</sup> and TweenGS are fitted on every captured frame of each clip, 33 frames at 15&nbsp;fps from the 48 five-megapixel cameras of DNA-Rendering or at 22&nbsp;fps from the 32 cameras of Stage-Capture, except the clip marked 7.5&nbsp;fps, which is fitted on the 33 even frames of 65 captured at 15&nbsp;fps. No ground truth exists between captured frames, and these renderings are not scored; the scored comparison follows in the evaluation below.</p>
+    <details class="more">
+      <summary>Settings of these runs</summary>
+      <p>These runs are separate from those of the evaluation, which are fitted on every other frame of 32 cameras. On DNA-Rendering they run at 1536&nbsp;×&nbsp;1836 pixels, 1.5 times the image width of the evaluation. Both methods are fitted for 80k iterations, twice the iterations of the evaluation as they fit twice the frames, and with <i>γ</i>&nbsp;=&nbsp;0.0025 in the temporal opacity, half the value of the evaluation, which keeps the window edges as steep per frame interval. Both are rendered with the same renderer and settings: Gaussians less than 1.5&nbsp;m in front of the virtual camera, in depth, or less than 0.5&nbsp;m in front of a camera of the rig and inside its image, are not drawn.</p>
+    </details>
+
+    <h3 id="free">Free-viewpoint video</h3>
+    <p class="lede">Time runs once through each clip while the view circles the performer, and both methods are shown from the same view at the same timestamp. Drag the view marker on the camera ring or the time cursor on the timeline.</p>
+    <div class="player" data-player="free">
+      <div class="player-bar">
+        <div class="seg scene-seg" role="group" aria-label="Scene"></div>
+        <div class="seg mode-seg" role="group" aria-label="Layout">
+          <button type="button" data-mode="side" aria-pressed="true">Side by side</button>
+          <button type="button" data-mode="slider" aria-pressed="false">Slider</button>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-inner">
+          <canvas class="stage-canvas" aria-label="Synchronized renderings of RetimeGS† and TweenGS"></canvas>
+          <div class="stage-labels"></div>
+        </div>
+      </div>
+      <div class="player-foot">
+        <div class="transport">
+          <button type="button" class="btn-small play">Pause</button>
+          <div class="seg speed-seg" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.25" aria-pressed="false">¼×</button>
+            <button type="button" data-speed="0.5" aria-pressed="false">½×</button>
+            <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          </div>
+          <span class="readout"></span>
+        </div>
+        <div class="maps">
+          <div class="ringmap"></div>
+          <div class="timeline"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">The clips and views were selected for appearance.</p>
+
+    <h3 id="bullet">Bullet time</h3>
+    <p class="lede">Time stops halfway between two captured frames, where no camera recorded an image, and the view circles the performer. A frame interpolator predicts this midpoint only for the captured cameras. Drag the view marker on the camera ring, or the divider in slider mode.</p>
+    <div class="player" data-player="bullet">
+      <div class="player-bar">
+        <div class="seg scene-seg" role="group" aria-label="Scene"></div>
+        <div class="seg mode-seg" role="group" aria-label="Layout">
+          <button type="button" data-mode="side" aria-pressed="true">Side by side</button>
+          <button type="button" data-mode="slider" aria-pressed="false">Slider</button>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-inner">
+          <canvas class="stage-canvas" aria-label="Synchronized renderings of RetimeGS† and TweenGS"></canvas>
+          <div class="stage-labels"></div>
+        </div>
+      </div>
+      <div class="player-foot">
+        <div class="transport">
+          <button type="button" class="btn-small play">Pause</button>
+          <div class="seg speed-seg" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.25" aria-pressed="false">¼×</button>
+            <button type="button" data-speed="0.5" aria-pressed="true">½×</button>
+            <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          </div>
+          <span class="readout"></span>
+        </div>
+        <div class="maps">
+          <div class="ringmap"></div>
+          <div class="timeline"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">The frozen midpoints lie in fast motion and were selected to show visible differences. The last clip, 0013_01 at 7.5&nbsp;fps, is frozen at frame 49, which every camera recorded and which was held out from the training of both methods.</p>
+
+    <h3 id="slowmo">Slow motion</h3>
+    <p class="lede">Each clip plays as seen from one camera of the rig, at eight timestamps per interval between captured frames. The panel of captured frames holds the most recent captured frame, and the panels of RetimeGS<sup>†</sup> and TweenGS are renderings. Scrub the timeline to stop at any of these timestamps.</p>
+    <div class="player" data-player="slowmo">
+      <div class="player-bar">
+        <div class="seg scene-seg" role="group" aria-label="Scene"></div>
+        <div class="seg mode-seg" role="group" aria-label="Layout">
+          <button type="button" data-mode="side" aria-pressed="true">Side by side</button>
+          <button type="button" data-mode="slider" aria-pressed="false">Slider</button>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="stage-inner">
+          <canvas class="stage-canvas" aria-label="Captured frames and synchronized renderings"></canvas>
+          <div class="stage-labels"></div>
+        </div>
+      </div>
+      <div class="player-foot">
+        <div class="transport">
+          <button type="button" class="btn-small play">Pause</button>
+          <div class="seg speed-seg" role="group" aria-label="Speed">
+            <button type="button" data-speed="0.25" aria-pressed="false">¼×</button>
+            <button type="button" data-speed="0.5" aria-pressed="true">½×</button>
+            <button type="button" data-speed="1" aria-pressed="false">1×</button>
+          </div>
+          <span class="readout"></span>
+        </div>
+        <div class="maps">
+          <div class="ringmap"></div>
+          <div class="timeline"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">Ground truth exists only at the captured frames. For 0013_01 at 7.5&nbsp;fps, the eight timestamps span the interval between two training frames; the panel of training frames holds the most recent one, and the panel of captured frames the most recent frame captured at 15&nbsp;fps, held-out frames included. The clips and cameras were selected for appearance and to show visible differences; the cameras of 0008_01, 0013_01, PassDoll and PickupDoll are those of the held-out comparison below.</p>
+  </div>
+</section>
+
+<section class="section" id="evaluation">
+  <div class="wrap">
+    <h2>Evaluation</h2>
+    <div class="prose">
+      <p>Stage-Capture, the dataset of RetimeGS, provides nine performances at 22&nbsp;fps and 1024&nbsp;×&nbsp;750 pixels from 32 calibrated cameras, with foreground masks. Following RetimeGS, we train on the 17 even frames of each 33-frame clip (11&nbsp;fps) and test on the 16 odd frames, each at an interval midpoint. We call Walk, Bear and PickupDoll the validation scenes and the other six the test scenes. On the ten DNA-Rendering clips used in RetimeGS, we train on 17 of 33 frames (7.5&nbsp;fps) from 32 of its 48 five-megapixel cameras. As in RetimeGS, foreground PSNR and SSIM are computed inside the mask and LPIPS with the background masked.</p>
+      <p>TweenGS is trained per scene for 40k iterations, the first half at half resolution, with one configuration for all scenes; a fast setting uses 10k. RetimeGS<sup>†</sup> is trained for 40k iterations as well, Deform-GS, STGS and 4DGaussians use their default number of training iterations, and all five 4D methods start from the same VGGT-Ω depth. FILM and EMA-VFI interpolate the two captured frames around each held-out frame of a camera and cannot render other views. To save time, TweenGS runs EMA-VFI in one pass, without the test-time augmentation of its official setting, which averages each prediction with that of the flipped input.</p>
+    </div>
+
+    <h3 id="heldout">Qualitative comparison</h3>
+    <p class="lede">Shown are the sixteen held-out frames of one training camera per scene for the two interpolators and the five 4D methods, next to the ground truth. Step through time, or switch to the slider to compare two methods.</p>
+    <div class="player" data-player="held">
+      <div class="player-bar">
+        <div class="seg scene-seg" role="group" aria-label="Scene"></div>
+        <div class="seg mode-seg" role="group" aria-label="Layout">
+          <button type="button" data-mode="grid" aria-pressed="true">Grid</button>
+          <button type="button" data-mode="slider" aria-pressed="false">Slider</button>
+        </div>
+      </div>
+      <div class="held-grid"></div>
+      <div class="held-slider" hidden>
+        <div class="pick-row">
+          <label>Left <select class="pick-a"></select></label>
+          <label>Right <select class="pick-b"></select></label>
+        </div>
+        <div class="stage compare-stage">
+          <img class="cmp-b" alt="" draggable="false">
+          <div class="cmp-a-wrap"><img class="cmp-a" alt="" draggable="false"></div>
+          <div class="cmp-handle" role="slider" tabindex="0" aria-label="Divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+          <span class="tag cmp-tag-a"></span><span class="tag cmp-tag-b"></span>
+        </div>
+      </div>
+      <div class="player-foot">
+        <div class="transport">
+          <button type="button" class="btn-small play">Play</button>
+          <button type="button" class="btn-small step" data-step="-1">Previous</button>
+          <button type="button" class="btn-small step" data-step="1">Next</button>
+          <span class="readout"></span>
+        </div>
+        <div class="maps">
+          <div class="ringmap"></div>
+          <div class="timeline"></div>
+        </div>
+      </div>
+    </div>
+    <p class="note">EMA-VFI runs in its official setting. Each image was within 0.02&nbsp;dB of its per-image score behind the tables before it was cropped, downscaled and compressed for display. The four scenes and their cameras were selected to show visible differences. On DNA-Rendering, the camera numbers of this player and of the first figure in the Method section count the 32 cameras of the evaluation: camera 17 is camera 26, and camera 11 is camera 16, of the 48-camera runs above.</p>
+    <div class="prose">
+      <p>In the figure below, Deform-GS and STGS smear or fragment the moving parts, and 4DGaussians over-smooths them. RetimeGS<sup>†</sup> smears the eyes in row (a) and the swinging sleeve in row (b), whereas TweenGS renders the eyes and the sleeve intact. In row (d), FILM, EMA-VFI and 4DGaussians smear the swinging hand, RetimeGS<sup>†</sup> duplicates it, Deform-GS and STGS blur the whole dancer, and TweenGS renders one hand at its ground-truth position.</p>
+    </div>
+    <figure class="figure">
+      <img src="static/img/qual.webp" width="2000" height="1378" alt="Qualitative comparison of all methods on two Stage-Capture scenes and three DNA-Rendering clips at an interval midpoint." loading="lazy" class="zoomable">
+      <figcaption><b>Qualitative comparison on Stage-Capture and DNA-Rendering.</b> Rows (a) and (b) are Stage-Capture scenes and rows (c) to (e) DNA-Rendering clips, trained at 7.5&nbsp;fps. Each row is an interval midpoint seen by one camera; the first column overlays its two captured frames. The 4D methods are those of the comparison table below; its reported rows have no renderings. The images are selected to show visible differences, and the gold box, magnified three times in a corner, lies in the region with the most moving edges in the ground truth.</figcaption>
+    </figure>
+
+    <h3 id="quantitative">Quantitative comparison</h3>
+    <p class="lede">EMA-VFI is more accurate than the four prior 4D methods on every Stage-Capture scene, and its mean PSNR exceeds every Stage-Capture mean reported in RetimeGS. TweenGS nearly matches EMA-VFI in PSNR, within 0.11&nbsp;dB on average and above it on five scenes. Among the five 4D methods, TweenGS has the best PSNR, SSIM and LPIPS on every scene, and its fast setting outperforms the other four. The retrained 4DGaussians (the row that RetimeGS names Deform-GS§ in the table below), STGS and RetimeGS<sup>†</sup> are less accurate than reported, but TweenGS exceeds even the reported PSNR of RetimeGS on every scene.</p>
+    <p class="lede">On DNA-Rendering, with its longer intervals, TweenGS sets the state of the art between frames in PSNR: it leads all other 4D methods on every clip, and all five interpolators we evaluate on nine of the ten clips and on average, from 24.10&nbsp;dB for FILM to 24.63&nbsp;dB for EMA-VFI. The table below lists FILM and EMA-VFI; SGM-VFI, VFIMamba and BiM-VFI are in the <a href="https://arxiv.org/pdf/2612.00762">supplementary material</a>.</p>
+    <figure class="tbl">
+      <div class="table-scroll">
+<table class="tb t1"><thead><tr><th></th><th colspan="3">Validation</th><th colspan="6">Test</th><th colspan="3">Mean PSNR↑</th><th colspan="2">All</th><th>DNA</th></tr><tr><th>Method</th><th>Walk</th><th>Bear</th><th>PickD.</th><th>Doll</th><th>NewUn.</th><th>OpenC.</th><th>PassD.</th><th>PutC.</th><th>Stretch</th><th>Val.</th><th>Test</th><th>All</th><th>SSIM↑</th><th>LPIPS↓</th><th>PSNR↑</th></tr></thead><tbody><tr class="group"><td colspan="16"><span>Reported in RetimeGS</span></td></tr><tr><td>Deform-GS§</td><td>27.56</td><td>29.91</td><td>28.30</td><td>27.21</td><td>29.46</td><td>29.99</td><td>27.87</td><td>29.96</td><td>25.81</td><td>28.59</td><td>28.38</td><td>28.45</td><td>0.867</td><td>0.0272</td><td>–</td></tr><tr><td>STGS§</td><td>24.46</td><td>22.96</td><td>23.44</td><td>23.49</td><td>28.41</td><td>29.09</td><td>24.07</td><td>28.75</td><td>23.42</td><td>23.62</td><td>26.21</td><td>25.34</td><td>0.825</td><td>0.0357</td><td>–</td></tr><tr><td>GaussianFlow§</td><td>24.38</td><td>24.53</td><td>24.67</td><td>24.48</td><td>28.58</td><td>28.87</td><td>25.11</td><td>28.71</td><td>23.88</td><td>24.53</td><td>26.61</td><td>25.91</td><td>0.825</td><td>0.0339</td><td>–</td></tr><tr><td>2D Lifting§</td><td>28.82</td><td>28.60</td><td>28.37</td><td>26.60</td><td>30.23</td><td>31.16</td><td>27.97</td><td>30.09</td><td>27.21</td><td>28.60</td><td>28.88</td><td>28.79</td><td>0.886</td><td>0.0267</td><td>–</td></tr><tr><td>RetimeGS§</td><td>29.99</td><td>31.27</td><td>30.64</td><td>27.99</td><td>30.30</td><td>30.54</td><td>29.89</td><td>30.17</td><td>29.96</td><td>30.63</td><td>29.81</td><td>30.08</td><td>0.904</td><td>0.0225</td><td>–</td></tr><tr class="group"><td colspan="16"><span>2D frame interpolation, captured cameras only</span></td></tr><tr><td>FILM‡</td><td>29.38</td><td>29.59</td><td>29.33</td><td>27.02</td><td>31.03</td><td>34.39</td><td>28.89</td><td>31.85</td><td>28.44</td><td>29.43</td><td>30.27</td><td>29.99</td><td>0.907</td><td>0.0091</td><td>24.10</td></tr><tr><td>EMA-VFI‡</td><td>30.55</td><td>30.86</td><td>31.34</td><td>28.15</td><td>31.48</td><td>34.72</td><td>30.03</td><td>31.93</td><td>29.90</td><td>30.92</td><td>31.03</td><td>31.00</td><td>0.918</td><td>0.0112</td><td>24.63</td></tr><tr class="group"><td colspan="16"><span>4D reconstruction, trained in our setting</span></td></tr><tr><td>Deform-GS</td><td>21.12</td><td>22.86</td><td>22.14</td><td>20.98</td><td>25.47</td><td>26.57</td><td>21.70</td><td>25.45</td><td>19.67</td><td>22.04</td><td>23.31</td><td>22.88</td><td>0.780</td><td>0.0496</td><td>19.11</td></tr><tr><td>STGS</td><td>20.18</td><td>21.57</td><td>21.51</td><td>21.74</td><td>26.81</td><td>26.68</td><td>22.20</td><td>26.34</td><td>20.82</td><td>21.09</td><td>24.10</td><td>23.10</td><td>0.782</td><td>0.0597</td><td>20.14</td></tr><tr><td>4DGaussians</td><td>25.79</td><td>27.75</td><td>26.29</td><td>25.87</td><td>28.59</td><td>28.98</td><td>26.67</td><td>28.53</td><td>25.23</td><td>26.61</td><td>27.31</td><td>27.08</td><td>0.827</td><td>0.0456</td><td>22.70</td></tr><tr><td>RetimeGS†</td><td>28.81</td><td>28.47</td><td>27.44</td><td>26.73</td><td>29.10</td><td>28.51</td><td>27.97</td><td>28.51</td><td>27.86</td><td>28.24</td><td>28.11</td><td>28.16</td><td>0.851</td><td>0.0365</td><td>23.22</td></tr><tr class="ours"><td>TweenGS, fast setting</td><td class="second">29.82</td><td class="second">30.87</td><td class="second">29.21</td><td class="second">28.36</td><td class="second">30.59</td><td class="second">30.08</td><td class="second">29.10</td><td class="second">30.06</td><td class="second">29.21</td><td class="second">29.97</td><td class="second">29.57</td><td class="second">29.70</td><td class="second">0.881</td><td class="second">0.0314</td><td class="second">24.57</td></tr><tr class="ours"><td><b>TweenGS</b></td><td class="best">31.14</td><td class="best">31.58</td><td class="best">30.80</td><td class="best">29.08</td><td class="best">31.32</td><td class="best">32.02</td><td class="best">30.21</td><td class="best">31.35</td><td class="best">30.52</td><td class="best">31.17</td><td class="best">30.75</td><td class="best">30.89</td><td class="best">0.902</td><td class="best">0.0233</td><td class="best">25.26</td></tr></tbody></table>
+      </div>
+      <figcaption><b>Comparison on Stage-Capture and DNA-Rendering.</b> Foreground PSNR↑ (dB) at the interval midpoints of all 32 cameras, per scene and over the validation (Val.), test (Test) and all nine scenes (All), with foreground SSIM↑ and masked LPIPS↓ (AlexNet in our measurements) over all nine. The DNA column is the mean foreground PSNR↑ of the ten DNA-Rendering clips trained at 7.5&nbsp;fps. Here and in the table of held-out cameras, best and second best are shaded per column among the retrained 4D methods and TweenGS. † marks our implementation, ‡ 2D frame interpolation and § numbers reported in RetimeGS under its method names, where Deform-GS denotes 4DGaussians, with Val. and Test means from its per-scene values. EMA-VFI runs in its official setting. The fast setting of TweenGS uses 10k iterations. PickD., NewUn., OpenC., PassD. and PutC. abbreviate PickupDoll, NewUndress, OpenCase, PassDoll and PutComputer.</figcaption>
+    </figure>
+    <p class="lede">To locate where accuracy is lost, we bin the performer pixels by motion in the table below: from the captured timestamps to the interval midpoints, RetimeGS<sup>†</sup> and TweenGS lose more accuracy on faster pixels. At the midpoints, rendering only <i>G</i><sub>k</sub> and the static Gaussians is nearly as accurate as rendering all Gaussians, confirming that one group forms almost the whole performer. EMA-VFI has a higher PSNR only on the slowest pixels, and TweenGS on all faster ones, increasingly so. On the fastest, TweenGS leads the one-pass frames it corrects by 1.90&nbsp;dB, as do its variants without intermediate frames.</p>
+    <figure class="tbl tbl-fit">
+      <div class="table-scroll">
+<table class="tb tight"><thead><tr><th></th><th></th><th colspan="5">Motion (px)</th><th></th></tr><tr><th>Method</th><th class="rd">Render</th><th>0–2</th><th>2–5</th><th>5–10</th><th>10–20</th><th>≥20</th><th>All</th></tr></thead><tbody><tr><td rowspan="4">RetimeGS†</td><td class="rd"><i>t</i><sub>k</sub></td><td>30.06</td><td>30.78</td><td>31.00</td><td>31.33</td><td>32.64</td><td>31.15</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>, one group</td><td>23.94</td><td>25.90</td><td>25.82</td><td>26.09</td><td>26.63</td><td>25.35</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>28.09</td><td>28.25</td><td>27.50</td><td>26.62</td><td>26.04</td><td>27.79</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i>, <i>G</i><sub>k</sub></td><td>27.54</td><td>27.93</td><td>27.27</td><td>26.40</td><td>25.84</td><td>27.46</td></tr><tr class="sep"><td>TweenGS, 1+0</td><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>29.29</td><td>29.25</td><td>28.65</td><td>28.33</td><td>28.45</td><td>29.30</td></tr><tr><td>TweenGS, 3+0</td><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>30.33</td><td>29.89</td><td>29.18</td><td>28.77</td><td>28.75</td><td>29.98</td></tr><tr><td>TweenGS, MC ✗</td><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>30.72</td><td>30.04</td><td>29.11</td><td>28.61</td><td>27.82</td><td>29.87</td></tr><tr class="sep"><td rowspan="4" class="nm-ours"><b>TweenGS</b></td><td class="rd"><i>t</i><sub>k</sub></td><td>32.22</td><td>32.44</td><td>32.51</td><td>32.79</td><td>33.88</td><td>32.91</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>, one group</td><td>27.10</td><td>27.57</td><td>27.09</td><td>27.09</td><td>27.16</td><td>27.33</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>30.77</td><td>30.20</td><td>29.52</td><td>29.19</td><td>28.41</td><td>30.20</td></tr><tr><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i>, <i>G</i><sub>k</sub></td><td>30.68</td><td>30.17</td><td>29.50</td><td>29.18</td><td>28.44</td><td>30.18</td></tr><tr class="sep"><td>EMA-VFI‡</td><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>33.00</td><td>30.07</td><td>28.69</td><td>27.90</td><td>26.83</td><td>29.91</td></tr><tr><td>EMA-VFI‡</td><td class="rd">one pass</td><td>32.82</td><td>29.88</td><td>28.44</td><td>27.63</td><td>26.51</td><td>29.66</td></tr><tr><td>EMA-VFI‡</td><td class="rd">corrected</td><td>33.43</td><td>30.90</td><td>29.54</td><td>28.74</td><td>27.28</td><td>30.62</td></tr><tr><td>FILM‡</td><td class="rd"><i>t</i><sub>k</sub>&nbsp;+&nbsp;½Δ<i>t</i></td><td>32.22</td><td>29.43</td><td>28.06</td><td>27.01</td><td>23.59</td><td>28.27</td></tr></tbody></table>
+      </div>
+      <figcaption><b>Accuracy by motion.</b> Foreground PSNR↑ (dB) per bin of the larger RAFT flow magnitude from the ground truth to its two neighboring video frames (px), pooled over the performer pixels of eight cameras per scene and averaged over the nine scenes, with interior <i>t</i><sub>k</sub>. Renderings marked one group or <i>G</i><sub>k</sub> use only the Gaussians of one interval and the static ones, with their temporal opacity; at <i>t</i><sub>k</sub>, the renderings of the two groups are pooled. 1+0 and 3+0 (captured and intermediate images per iteration) and MC&nbsp;✗ (no motion correction) mark the models of the ablation table below; corrected denotes the one-pass frames after motion correction, which TweenGS fits. Marks as in the comparison table above.</figcaption>
+    </figure>
+    <h3 id="heldcams">Held-out cameras</h3>
+    <p class="lede">To test views that no interpolator renders, four cameras are held out in separate runs. Both settings of TweenGS have a higher mean PSNR there than the four other 4D methods.</p>
+    <figure class="tbl tbl-fit">
+      <div class="table-scroll">
+<table class="tb"><thead><tr><th>Method</th><th>Midpoints↑</th><th>Captured↑</th></tr></thead><tbody><tr><td>Deform-GS</td><td>21.16</td><td>22.94</td></tr><tr><td>STGS</td><td>20.32</td><td>22.10</td></tr><tr><td>4DGaussians</td><td>21.25</td><td>21.45</td></tr><tr><td>RetimeGS†</td><td>21.13</td><td>21.82</td></tr><tr class="ours sep"><td>TweenGS, fast setting</td><td class="best">24.34</td><td class="best">24.72</td></tr><tr class="ours"><td><b>TweenGS</b></td><td class="second">24.00</td><td class="second">24.46</td></tr></tbody></table>
+      </div>
+      <figcaption><b>Held-out cameras.</b> Mean foreground PSNR↑ (dB) over the nine scenes at four cameras excluded from training, at the interval midpoints and the captured timestamps. Baselines use the iteration count that is best at these cameras on the validation scenes.</figcaption>
+    </figure>
+
+    <h3 id="cost">Training time and compression</h3>
+    <p class="lede">At equal iteration counts, TweenGS is 2.58 to 2.79&nbsp;dB more accurate than RetimeGS<sup>†</sup>, but its iterations render two intermediate frames besides the captured one and take longer. In similar time, TweenGS stays ahead: the fast setting (22.3&nbsp;minutes) is 1.81&nbsp;dB above RetimeGS<sup>†</sup> at 20k (20.7&nbsp;minutes), and RetimeGS<sup>†</sup> at 75k (66.0&nbsp;minutes) is 2.66&nbsp;dB below TweenGS and even below the fast setting. Pruning TweenGS after training is near-lossless down to 800k of its 1.2M Gaussians and keeps it above RetimeGS<sup>†</sup> down to 400k. Trained at the budget, the 100k model, 6.6&nbsp;MB, is still more accurate than the uncompressed RetimeGS<sup>†</sup> models, and on a desktop GPU our web viewer renders every compressed TweenGS model of Walk in real time at 300 to 756&nbsp;fps.</p>
+    <div class="fig-row">
+      <figure class="figure">
+        <div class="linechart" role="img" aria-label="Foreground PSNR against end-to-end training time for RetimeGS† and TweenGS"></div>
+        <figcaption><b>Accuracy and training time.</b> Foreground PSNR over the nine Stage-Capture scenes against end-to-end training time on one A100, including the VGGT-Ω initialization and, for TweenGS, the interpolator and the motion correction. Each point is a separate run, labeled with its iterations. The dashed line is the mean of the per-scene values that RetimeGS reports for these scenes, whose training time it does not state.</figcaption>
+      </figure>
+      <figure class="figure">
+        <div class="compchart" role="img" aria-label="Foreground PSNR against compressed size for TweenGS, TweenGS trained at the budget, and RetimeGS†"></div>
+        <figcaption><b>Compressed size.</b> Foreground PSNR over the nine Stage-Capture scenes against the size of the compressed models of TweenGS (blue) and RetimeGS<sup>†</sup> (orange), which keep the <i>B</i> most opaque Gaussians, labeled with <i>B</i>; hollow, dashed: TweenGS trained at the budget <i>B</i>. The uncompressed models of about 346&nbsp;MB are within 0.07&nbsp;dB of the compressed ones with all Gaussians and are not drawn.</figcaption>
+      </figure>
+    </div>
+
+    <h3 id="ablation">Ablation</h3>
+    <p class="lede">Without intermediate frames (1+0), TweenGS loses 1.14&nbsp;dB and is less accurate on every scene. With three captured frames per iteration (3+0), the same number of images as TweenGS, this model recovers 0.90&nbsp;dB, and TweenGS stays 0.24&nbsp;dB higher. With averaged captured frames as targets, TweenGS falls 6.29&nbsp;dB below 1+0 on the validation scenes. Two intermediate frames per iteration gain 0.20&nbsp;dB over one at the same total weight, and replacing EMA-VFI with the less accurate FILM costs 0.35&nbsp;dB, but TweenGS stays 0.79&nbsp;dB above 1+0.</p>
+    <p class="lede">Trained on the uncorrected frames, TweenGS loses 0.74&nbsp;dB on DNA-Rendering and 0.35&nbsp;dB on Stage-Capture, more on faster pixels, from 0.05&nbsp;dB on the slowest to 0.59&nbsp;dB on the fastest; its FILM variant loses 0.50&nbsp;dB. Without the allocation, TweenGS loses 0.29&nbsp;dB, and 0.27&nbsp;dB with optimized half-widths, which help RetimeGS<sup>†</sup>, in place of fixed windows; both lose on every scene.</p>
+    <figure class="tbl tbl-fit">
+      <div class="table-scroll">
+<table class="tb center tight"><thead><tr><th>IF</th><th>MC</th><th>Interp.</th><th>Per iter.</th><th>Alloc.</th><th>Win.</th><th>Val.</th><th>Test</th><th>All</th><th>SSIM</th></tr></thead><tbody><tr><td>✗</td><td>–</td><td>–</td><td>1+0</td><td>✓</td><td>✓</td><td>30.07</td><td>29.59</td><td>29.75</td><td>0.869</td></tr><tr><td>✗</td><td>–</td><td>–</td><td>3+0</td><td>✓</td><td>✓</td><td>30.91</td><td>30.52</td><td>30.65</td><td>0.888</td></tr><tr><td>✓</td><td>✗</td><td>EMA</td><td>1+2</td><td>✓</td><td>✓</td><td>30.73</td><td>30.44</td><td>30.54</td><td>0.898</td></tr><tr><td>✓</td><td>✗</td><td>Avg.</td><td>1+2</td><td>✓</td><td>✓</td><td>23.78</td><td>–</td><td>–</td><td>–</td></tr><tr><td>✓</td><td>✗</td><td>FILM</td><td>1+2</td><td>✓</td><td>✓</td><td>29.93</td><td>30.09</td><td>30.04</td><td>0.894</td></tr><tr><td>✓</td><td>✓</td><td>EMA</td><td>1+1</td><td>✓</td><td>✓</td><td>31.01</td><td>30.53</td><td>30.69</td><td>0.896</td></tr><tr><td>✓</td><td>✓</td><td>FILM</td><td>1+2</td><td>✓</td><td>✓</td><td>30.68</td><td>30.47</td><td>30.54</td><td>0.899</td></tr><tr><td>✓</td><td>✓</td><td>EMA</td><td>1+2</td><td>✓</td><td>✗</td><td>30.78</td><td>30.54</td><td>30.62</td><td>0.897</td></tr><tr><td>✓</td><td>✓</td><td>EMA</td><td>1+2</td><td>✗</td><td>✓</td><td>30.97</td><td>30.42</td><td>30.60</td><td>0.899</td></tr><tr class="full sep"><td>✓</td><td>✓</td><td>EMA</td><td>1+2</td><td>✓</td><td>✓</td><td>31.17</td><td>30.75</td><td>30.89</td><td>0.902</td></tr></tbody></table>
+      </div>
+      <figcaption><b>Ablation.</b> Foreground PSNR↑ (dB) and SSIM↑ as in the comparison table; each row changes one or two settings of TweenGS (last row) at its 40k iterations. IF, MC, Alloc. and Win. abbreviate intermediate frames, motion correction, allocation and fixed windows. Interp. is the interpolator, EMA-VFI (EMA), FILM or the average of the two captured frames (Avg., validation scenes only). Per iter. counts the captured and intermediate images.</figcaption>
+    </figure>
+    <div class="prose">
+      <p>To test whether intermediate frames help other 4D methods, we train Deform-GS, STGS and 4DGaussians on the captured frames and, as in prior work, on the uncorrected intermediate frames of TweenGS. Deform-GS gains 4.64&nbsp;dB and STGS 2.91&nbsp;dB, and 4DGaussians changes by +0.08&nbsp;dB, but each stays below TweenGS on every scene. STGS so trained mirrors 2D Lifting with EMA-VFI in place of FILM.</p>
+      <p>The supplementary material, appended to <a href="https://arxiv.org/pdf/2612.00762">the paper</a>, reports per-scene results on Stage-Capture, full results on DNA-Rendering, and comparisons at equal training time and at held-out cameras. It also details the implementation of TweenGS and of our RetimeGS reimplementation, the evaluation protocols and the baseline configurations.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="bibtex">
+  <div class="wrap">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button type="button" class="btn-small copy">Copy</button>
+<pre><code>@article{chen2026tweengs,
+  title   = {{TweenGS}: Supervising {4D} {Gaussians} Between Captured Frames},
+  author  = {Chen, Jingong and Zhang, Qingwen and Jun, Sanghyeon and Cheng, Yunhao and
+             Pack, Chulwoo and Gao, Kyle and Won, Kwanghee},
+  journal = {arXiv preprint arXiv:2612.00762},
+  year    = {2026}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="acknowledgements">
+  <div class="wrap">
+    <h2>Acknowledgements</h2>
+    <div class="prose">
+      <p>This work was supported by the U.S. National Science Foundation under Grant No. 2316400. The authors also acknowledge the South Dakota State University High Performance Computing (SDSU HPC) team for providing access to and support for the university's high-performance computing resources.</p>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Scenes from DNA-Rendering (Cheng&nbsp;et&nbsp;al., ICCV&nbsp;2023) and Stage-Capture, the dataset of RetimeGS (Wang&nbsp;et&nbsp;al., CVPR&nbsp;2026).</p>
+  </div>
+</footer>
+
+<div class="lightbox" hidden><img alt=""></div>
+
+<script src="static/media/manifest.js?v=2e196702"></script>
+<script src="static/js/paper_data.js?v=2e196702"></script>
+<script src="static/js/main.js?v=2e196702"></script>
 </body>
 </html>
